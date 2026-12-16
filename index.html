@@ -3,13 +3,25 @@ const current=chooseVerse();
 let displayedText=document.getElementById("message").textContent;
 function cleanNtvText(value){
  let text=String(value||"").replace(/\s+/g," ").trim();
- // Quita notas editoriales NTV, incluidas las que dicen "Algunos manuscritos dicen...".
- text=text.replace(/\s*\*\s*\d+:\d+\s*(?:(?:Algunos|Algunas)\s+manuscritos?\s+(?:dicen|añaden|leen)|O\b|Es decir\b|En griego\b|En hebreo\b|Lit\.)[\s\S]*$/i,"");
- // Quita encabezados editoriales conocidos cuando aparecen antes del texto bíblico.
- text=text.replace(/^(?:(?:Salmo|Cántico)(?:\s+de\s+[^.]+)?|Para el director del coro(?:,? [^.]+)?|Al músico principal(?:,? [^.]+)?)\.\s*/i,"");
+
+ // Quita encabezados musicales/editoriales de los Salmos aunque vengan pegados al pasaje.
+ // Se corta en el primer punto que cierra la indicación editorial.
+ text=text.replace(/^(?:\d{1,3}\s*)?(?:Para el director del coro|Al director del coro|Para el músico principal|Al músico principal)\s*:[\s\S]*?\.\s*/i,"");
+
+ // Quita títulos editoriales de salmos/cánticos si aparecen al principio.
+ text=text.replace(/^(?:\d{1,3}\s*)?(?:Salmo|Cántico)(?:\s+de\s+[^.;:]+)?(?:\s*;[^.]+)?\.\s*/i,"");
+
+ // Quita notas de título y notas editoriales que pueden aparecer en medio del texto,
+ // no solamente al final del pasaje.
+ text=text.replace(/\s*\*\s*\d+:\s*(?:título|titulo)\b[^.]*\.?/gi," ");
+ text=text.replace(/\s*\*\s*\d+:\d+\s*(?:(?:Algunos|Algunas)\s+manuscritos?\s+(?:dicen|añaden|leen)|O\b|Es decir\b|En griego\b|En hebreo\b|Lit\.)[^*]*?(?=(?:\s+[A-ZÁÉÍÓÚÑ¿¡]|$))/gi," ");
+
+ // Limpieza adicional de encabezados editoriales conocidos que no llevan dos puntos.
+ text=text.replace(/^(?:Para el director del coro|Al director del coro)[^.]*(?:\.[\s]*)/i,"");
+ text=text.replace(/^(?:Salmo|Cántico)\s*:\s*[^.]+\.\s*/i,"");
+
  // Quita números de versículo pegados a la palabra siguiente (ej. "5que").
  text=text.replace(/(?<![\p{L}\d])\d{1,3}(?=[\p{Ll}])/gu,"");
- // Quita el número inicial del versículo si quedó como texto plano.
  text=text.replace(/^\s*\d{1,3}(?=[A-ZÁÉÍÓÚÑ¿¡])/,"");
  return text.replace(/\s+/g," ").trim();
 }
